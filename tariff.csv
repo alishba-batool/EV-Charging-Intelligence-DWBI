@@ -1,5 +1,0 @@
-TariffID,ChargerType,RatePerKWh,EffectiveFrom
-1,AC,50.0,2025-12-01
-2,DC,75.0,2025-12-01
-3,AC,55.0,2026-01-01
-4,DC,80.0,2026-01-01
