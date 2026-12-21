@@ -11,32 +11,35 @@ Operational EV charging records are collected in a constrained relational source
 ## 👥 Team & Responsibilities
 
 | Member | Part | What They Did |
-|---|---|---|
-| **Khansa** | Part A — Source Database & Synthetic Data | Designed the 14-station / 50-charger network; built the source DDL (`EVChargingSource` with 5 tables: Station, Charger, ChargingSession, Tariff, ChargerAvailability); wrote the Python (pandas/numpy) seeded generator that produced one year of realistic synthetic data; created the separate dirty file with 1,362 planted errors (R01–R05); validated source data and ran schema constraint tests. |
-| **Zainab** | Part B — Staging, Data Warehouse & ETL | Designed the star-schema data warehouse (`EVChargingDW`): 4 dimensions (DimDate, DimTime, DimStation, DimCharger) + 2 facts (FactChargingSession, FactChargerAvailability); created unconstrained staging tables (`Stg_*`); wrote 5 stored procedures (`sp_LoadStagingReference`, `sp_ValidateSessions`, `sp_LoadDimensions`, `sp_LoadFact`, `sp_RunETL`) that validate R01–R05, log every rejected row to `Staging_Rejects`, and load dimensions/facts. |
+| :--- | :--- | :--- |
+| **Khansa** | Part A — Source Database & Synthetic Data | Designed the 14-station / 50-charger network; built the source DDL (`EVChargingSource` with 5 tables: Station, Charger, ChargingSession, Tariff, ChargerAvailability); wrote the Python (`pandas`/`numpy`) seeded generator that produced one year of realistic synthetic data; created the separate dirty file with 1,362 planted errors (R01–R05); validated source data and ran schema constraint tests. |
+| **Zainab** | Part B — Staging, Data Warehouse & ETL | Designed the star-schema data warehouse (`EVChargingDW`): 4 dimensions (`DimDate`, `DimTime`, `DimStation`, `DimCharger`) + 2 facts (`FactChargingSession`, `FactChargerAvailability`); created unconstrained staging tables (`Stg_*`); wrote 5 stored procedures (`sp_LoadStagingReference`, `sp_ValidateSessions`, `sp_LoadDimensions`, `sp_LoadFact`, `sp_RunETL`) that validate R01–R05, log every rejected row to `Staging_Rejects`, and load dimensions/facts. |
 | **Alishba** | Part C — ETL Execution & Power BI Dashboard | Executed the full ETL in MySQL Workbench (loaded 34,062 clean + 1,362 dirty rows into staging, ran `sp_RunETL()`); created 3 flat reporting views (`vw_SessionReport`, `vw_AvailabilityReport`, `vw_RejectsReport`); connected Power BI Desktop via MySQL Connector/NET; wrote 20+ DAX measures; designed the 5-page interactive dashboard and verified every KPI against the planted-error answer key. |
 
 ## 🏗️ Architecture
+
+```text
 Python generator
 ├── clean → EVChargingSource (5 constrained tables)
 └── dirty → Staging (Stg_Session, 35,424 rows)
-↓
+      ↓
 sp_RunETL()
 ├── sp_LoadStagingReference
 ├── sp_ValidateSessions → Staging_Rejects (1,362 rows)
 ├── sp_LoadDimensions → 4 dims
 └── sp_LoadFact → 2 facts
-↓
+      ↓
 Reporting views
-↓
+      ↓
 Power BI 5-page dashboard
+```
 
 ## 📂 Repository Contents
 
 | File | Purpose |
-|---|---|
-| `01_create_tables.sql` | Source database DDL (Part A) — creates EVChargingSource with 5 tables, keys, constraints |
-| `02c_load_full_inserts.sql` | Loads the clean full dataset into EVChargingSource (14 stations, 50 chargers, 34,062 sessions) |
+| :--- | :--- |
+| `01_create_tables.sql` | Source database DDL (Part A) — creates `EVChargingSource` with 5 tables, keys, constraints |
+| `02c_load_full_inserts.sql` | Loads the clean full dataset into `EVChargingSource` (14 stations, 50 chargers, 34,062 sessions) |
 | `EVChargingDW_export(1).sql` | Full DW export (Part B) — 13 tables + 5 stored procedures |
 | `load_stg_session.sql` | Loads `Stg_Session` with 34,062 clean rows + 1,362 planted dirty rows |
 | `reporting_view.sql`, `availability_view.sql`, `rejects_view.sql` | The 3 reporting views for Power BI (`vw_SessionReport`, `vw_AvailabilityReport`, `vw_RejectsReport`) |
@@ -61,17 +64,17 @@ Power BI 5-page dashboard
 ## ✅ Final Verified Counts
 
 | Object | Value |
-|---|---:|
-| DimDate / DimTime / DimStation / DimCharger | 365 / 24 / 14 / 50 |
-| FactChargingSession | 34,062 |
-| FactChargerAvailability | 18,250 |
-| Stg_Session | 35,424 (34,062 valid + 1,362 rejected) |
-| Staging_Rejects | 1,362 |
+| :--- | ---: |
+| `DimDate` / `DimTime` / `DimStation` / `DimCharger` | 365 / 24 / 14 / 50 |
+| `FactChargingSession` | 34,062 |
+| `FactChargerAvailability` | 18,250 |
+| `Stg_Session` | 35,424 (34,062 valid + 1,362 rejected) |
+| `Staging_Rejects` | 1,362 |
 
 ## 🛠️ Tools Used
 
 - **MySQL 8.0 + MySQL Workbench** — source DB, staging, warehouse, stored procedures
-- **Python (pandas, numpy)** — seeded synthetic data generator
+- **Python (`pandas`, `numpy`)** — seeded synthetic data generator
 - **Power BI Desktop (Power Query + DAX)** — 5-page dashboard
 - **MySQL Connector/NET** — Power BI ↔ MySQL connection
 - **draw.io** — architecture & ER diagrams
@@ -81,10 +84,13 @@ Power BI 5-page dashboard
 1. Run `01_create_tables.sql` in MySQL Workbench → creates `EVChargingSource`.
 2. Run `02c_load_full_inserts.sql` → loads 14 / 50 / 4 / 18,250 / 34,062 rows.
 3. Run `EVChargingDW_export(1).sql` → creates `EVChargingDW` with 13 tables and 5 procedures.
-4. *(If Error 1449 about definer appears)* run:  
-   `CREATE USER IF NOT EXISTS 'localhost'@'%' IDENTIFIED BY 'TempPass123!';`  
-   `GRANT ALL PRIVILEGES ON *.* TO 'localhost'@'%' WITH GRANT OPTION; FLUSH PRIVILEGES;`
+4. *(If Error 1449 about definer appears)* run:
+   ```sql
+   CREATE USER IF NOT EXISTS 'localhost'@'%' IDENTIFIED BY 'TempPass123!';
+   GRANT ALL PRIVILEGES ON *.* TO 'localhost'@'%' WITH GRANT OPTION;
+   FLUSH PRIVILEGES;
+   ```
 5. Run `load_stg_session.sql` → populates `Stg_Session` (35,424 rows).
-6. `USE EVChargingDW; CALL sp_RunETL();` → runs validation, dimensions, and fact loads.
+6. Run `USE EVChargingDW; CALL sp_RunETL();` → runs validation, dimensions, and fact loads.
 7. Run `reporting_view.sql`, `availability_view.sql`, `rejects_view.sql` → creates 3 reporting views.
 8. Open `EVChargingDashboards.pbix` in Power BI Desktop (Connector/NET must be installed).
