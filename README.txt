@@ -24,7 +24,7 @@ Reproducibility:
 5. Load Stg_Session: 34,062 clean rows + plant 1,362 dirty rows (see report Section C.3).
 6. CALL sp_RunETL(); — runs validation, dimensions and fact load.
 7. Run 03_create_reporting_views.sql.
-8. Open 05_Dashboard/EVChargingDashboard_Alishba_Final.pbix in Power BI Desktop.
+8. Open 05_Dashboard/EVChargingDashboards.pbix in Power BI Desktop.
 
 Final Verified Counts:
 - FactChargingSession        : 34,062
